@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="Database_SDK.js"></script>
+<script type="module" src="Database_SDK.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -1682,7 +1682,85 @@ function initApp(){
   setInterval(checkAchievements,30*1000);
   if('Notification' in window&&Notification.permission==='default')setTimeout(()=>Notification.requestPermission(),5000);
 }
-window.addEventListener('load',()=>{
+// ══════════════════════════════════════════════
+// FIREBASE TEST
+// ══════════════════════════════════════════════
+async function testFirebase() {
+  try {
+    console.log("🧪 Testing Firebase Connection...");
+    
+    // Test user creation
+    await db.createUser("test-user-" + Date.now(), {
+      email: "test@astro.app",
+      name: "Test User",
+      displayName: "Test"
+    });
+    console.log("✓ User creation works");
+    
+    // Test user retrieval
+    const user = await db.getUser("test-user-123");
+    console.log("✓ User retrieval works", user);
+    
+    // Test project creation
+    const projectId = await db.addProject("test-user-123", {
+      name: "Test Project",
+      description: "Testing Firebase integration"
+    });
+    console.log("✓ Project creation works, ID:", projectId);
+    
+    // Test task creation
+    if (projectId) {
+      const taskId = await db.addTask(projectId, {
+        title: "Test Task",
+        description: "Testing task creation",
+        priority: "high"
+      });
+      console.log("✓ Task creation works, ID:", taskId);
+    }
+    
+    // Test analytics logging
+    await db.logAnalytics("test-user-123", {
+      event: "test_event",
+      timestamp: new Date().toISOString(),
+      details: "Firebase test successful"
+    });
+    console.log("✓ Analytics logging works");
+    
+    // Test settings
+    await db.updateUserSettings("test-user-123", {
+      theme: "dark",
+      notifications: true
+    });
+    console.log("✓ Settings update works");
+    
+    // Test notification
+    await db.sendNotification("test-user-123", {
+      title: "Firebase Test",
+      message: "Firebase is working correctly!",
+      type: "info"
+    });
+    console.log("✓ Notification creation works");
+    
+    console.log("✅ Firebase is working correctly!");
+    return true;
+  } catch (error) {
+    console.error("❌ Firebase error:", error.message);
+    console.error("Full error:", error);
+    return false;
+  }
+}
+
+// Run test on page load with delay
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    // Check if Firebase is available
+    if (typeof db !== 'undefined' && db.createUser) {
+      testFirebase();
+    } else {
+      console.warn("Firebase SDK not fully loaded yet. Check console after a moment.");
+    }
+  }, 2000);
+  
   const session=gs();
   if(session){const users=gu();const user=users.find(u=>u.username===session.username);if(user){startApp(user);return}}
   ['l-u','l-p'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()}));
