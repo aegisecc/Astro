@@ -238,10 +238,10 @@
 <div class="modal-ov" id="modal-tx">
   <div class="modal">
     <div class="modal-title">Log Transaction <button class="mc" onclick="closeModal('modal-tx')">×</button></div>
-    <div class="fg2"><label class="fl2">Description</label><input class="fi2" id="ntx-d" placeholder="e.g. Grab Food, Client Payment"></div>
+    <div class="fg2"><label class="fl2">Description</label><input class="fi2" id="ntx-d" placeholder="e.g. Talabat, Client Payment"></div>
     <div class="frow">
       <div class="fg2"><label class="fl2">Type</label><select class="fi2" id="ntx-t"><option value="expense">Expense</option><option value="income">Income</option></select></div>
-      <div class="fg2"><label class="fl2">Amount (RM)</label><input class="fi2" id="ntx-a" type="number" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="fg2"><label class="fl2">Amount (KWD)</label><input class="fi2" id="ntx-a" type="number" placeholder="0.000" min="0" step="0.001" inputmode="decimal"></div>
     </div>
     <div class="fg2"><label class="fl2">Category</label><select class="fi2" id="ntx-c"><option value="food">🍜 Food & Dining</option><option value="transport">🚗 Transport</option><option value="groceries">🛒 Groceries</option><option value="subscriptions">📱 Subscriptions</option><option value="bills">⚡ Bills</option><option value="health">💊 Health</option><option value="entertainment">🎮 Entertainment</option><option value="income">💰 Income</option><option value="other">💳 Other</option></select></div>
     <div class="macts"><button class="btn btn-g" onclick="closeModal('modal-tx')">Cancel</button><button class="btn btn-p" onclick="submitTx()">Log It</button></div>
@@ -254,8 +254,8 @@
     <div class="fg2"><label class="fl2">Project Name</label><input class="fi2" id="np-n" placeholder="Brand Identity for Acme"></div>
     <div class="fg2"><label class="fl2">Client / Platform</label><input class="fi2" id="np-c" placeholder="Acme Corp, Fiverr"></div>
     <div class="frow">
-      <div class="fg2"><label class="fl2">Rate (RM/hr)</label><input class="fi2" id="np-r" type="number" placeholder="80" min="0"></div>
-      <div class="fg2"><label class="fl2">Target (RM)</label><input class="fi2" id="np-tg" type="number" placeholder="2000" min="0"></div>
+      <div class="fg2"><label class="fl2">Rate (KWD/hr)</label><input class="fi2" id="np-r" type="number" placeholder="10" min="0" step="0.001"></div>
+      <div class="fg2"><label class="fl2">Target (KWD)</label><input class="fi2" id="np-tg" type="number" placeholder="500" min="0" step="0.001"></div>
     </div>
     <div class="macts"><button class="btn btn-g" onclick="closeModal('modal-proj')">Cancel</button><button class="btn btn-p" onclick="submitProj()">Create</button></div>
   </div>

@@ -6,7 +6,7 @@ A gamified, all-in-one productivity hub. It combines tasks (list and kanban), ha
 - **Tasks**: quick add, priorities, categories, due dates, list or kanban view
 - **Habits**: daily check-ins, streaks, 7-day consistency chart
 - **Focus timer**: Pomodoro / Deep Work / Quick Win sessions that earn XP
-- **Finance**: income and expenses, category budgets, savings goals, charts
+- **Finance** (KWD): income and expenses, category budgets, savings goals, charts
 - **Side hustles**: per-project timer, hourly rate, earnings
 - **Notes and recordings**: autosaving notes, voice recordings with live transcript (where the browser supports speech recognition)
 - **XP, levels and achievements**
