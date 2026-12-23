@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050711">
+<meta name="description" content="Astro: tasks, habits, focus timer, finance and XP in one gamified hub.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Astro</title>
+</head>
+<body>
+
+
+<!-- AUTH SCREEN -->
+<div id="boot"><div class="auth-icon boot-pulse"><svg viewBox="0 0 24 24" fill="none" stroke="#050711" stroke-width="2.5" width="28" height="28"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div></div>
+<div id="auth" style="display:none">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="auth-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#050711" stroke-width="2.5" width="28" height="28"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="auth-brand"><em>Astro</em></div>
+      <div class="auth-tagline">Your universe of productivity</div>
+    </div>
+    <div class="auth-box">
+      <div class="atabs">
+        <button class="atab on" onclick="switchAuth('login')">Sign In</button>
+        <button class="atab" onclick="switchAuth('register')">Register</button>
+      </div>
+      <div class="aform on" id="af-login">
+        <div class="fg"><label class="fl">Email or Username</label><input class="fi" id="l-u" placeholder="you@email.com" autocomplete="username"></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="l-p" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+        <button class="abtn" onclick="doLogin()">Launch into Astro</button>
+        <div class="aerr" id="l-err"></div>
+        <div class="aforgot"><button type="button" onclick="forgotPw()">Forgot password?</button></div>
+      </div>
+      <div class="aform" id="af-reg">
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" id="r-n" placeholder="Alex Wong" autocomplete="name"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="r-e" placeholder="you@email.com" autocomplete="email"></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="r-p" type="password" placeholder="Min 6 characters" autocomplete="new-password"></div>
+        <button class="abtn" onclick="doReg()">Create Account</button>
+        <div class="aerr" id="r-err"></div>
+      </div>
+      <div class="ademo"><button onclick="demoLogin()">✦ Try it offline with sample data</button><div class="ademo-sub">Offline mode keeps everything on this device. Sign in to sync across devices.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <div id="sb">
+    <div class="sb-logo">
+      <div class="sb-logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#050711" stroke-width="2.5" width="15" height="15"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <div class="sb-logo-text"><em>Astro</em></div>
+    </div>
+    <!-- XP BAR -->
+    <div class="sb-xp">
+      <div class="xp-row">
+        <div class="xp-level">⭐ <span id="sb-level">Level 1</span></div>
+        <div class="xp-pts"><span id="sb-xp">0</span> XP</div>
+      </div>
+      <div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+    </div>
+    <nav>
+      <div class="nsc">Main</div>
+      <button class="nb on" onclick="nav('dashboard')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</button>
+      <button class="nb" onclick="nav('tasks')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks<span class="nbadge" id="sb-tb">0</span></button>
+      <button class="nb" onclick="nav('habits')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Habits<span class="nbadge" id="sb-hb">0</span></button>
+      <button class="nb" onclick="nav('finance')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Finance</button>
+      <button class="nb" onclick="nav('hustles')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Side Hustles</button>
+      <div class="nsc">Tools</div>
+      <button class="nb" onclick="nav('focus')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Focus Mode</button>
+      <button class="nb" onclick="nav('vision')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Vision Board</button>
+      <button class="nb" onclick="nav('notes')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Notes</button>
+      <button class="nb" onclick="nav('recordings')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>Recordings</button>
+      <button class="nb" onclick="nav('social')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Social</button>
+      <button class="nb" onclick="nav('aichat')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>AI Assistant</button>
+    </nav>
+    <div class="sb-user">
+      <div class="av" id="sb-av">?</div>
+      <div><div class="un" id="sb-name">—</div><div class="ur" id="sb-rank">Rookie</div></div>
+      <div class="sb-actions">
+        <button class="icon-btn-sm" onclick="openSettings()" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M21 12h-2M5 12H3M12 21v-2M12 5V3"/></svg></button>
+        <button class="icon-btn-sm" onclick="logout()" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div id="main">
+    <div id="topbar">
+      <div class="ptitle" id="page-title">Dashboard</div>
+      <div class="t-spacer"></div>
+      <span class="sync-pill off" id="sync-pill">…</span>
+      <div class="ib" onclick="openFocus()" title="Focus Mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div class="ib" onclick="toggleNP()" id="nb-notif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="bdg" id="notif-bdg" style="display:none">0</span></div>
+      <div class="ib" onclick="toggleChat()" title="AI Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+      <button class="tbtn pri" onclick="openModal('modal-task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Task</button>
+    </div>
+
+    <div id="content">
+      <div class="view on" id="view-dashboard"></div>
+      <div class="view" id="view-tasks"></div>
+      <div class="view" id="view-habits"></div>
+      <div class="view" id="view-finance"></div>
+      <div class="view" id="view-hustles"></div>
+      <div class="view" id="view-focus"></div>
+      <div class="view" id="view-vision"></div>
+      <div class="view" id="view-notes"></div>
+      <div class="view" id="view-recordings"></div>
+      <div class="view" id="view-social"></div>
+      <div class="view" id="view-aichat"></div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <div id="bnav">
+      <div class="bnav-inner">
+        <button class="bni on" onclick="nav('dashboard')" id="bni-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Home</span></button>
+        <button class="bni" onclick="nav('tasks')" id="bni-tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Tasks</span><span class="bdg" id="mb-tb" style="display:none">0</span></button>
+        <button class="bni" onclick="nav('habits')" id="bni-habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Habits</span></button>
+        <button class="bni" onclick="openFocus()" id="bni-focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Focus</span></button>
+        <button class="bni" onclick="openModal('modal-more')" id="bni-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOCUS OVERLAY -->
+<div id="focus-overlay">
+  <button class="focus-close" onclick="closeFocus()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <div class="focus-phase" id="focus-phase">FOCUS SESSION</div>
+  <div class="focus-task" id="focus-task-label">Select a task to focus on</div>
+  <div class="focus-modes">
+    <button class="fmode on" onclick="setFocusMode(25,5,this)">Pomodoro</button>
+    <button class="fmode" onclick="setFocusMode(50,10,this)">Deep Work</button>
+    <button class="fmode" onclick="setFocusMode(15,3,this)">Quick Win</button>
+  </div>
+  <div class="focus-ring">
+    <svg viewBox="0 0 200 200" width="200" height="200">
+      <circle class="focus-ring-bg" cx="100" cy="100" r="90"/>
+      <circle class="focus-ring-fill" cx="100" cy="100" r="90" id="focus-ring"/>
+    </svg>
+    <div class="focus-time">
+      <div class="focus-digits" id="focus-digits">25:00</div>
+      <div class="focus-session" id="focus-sess">Session 1</div>
+    </div>
+  </div>
+  <div class="focus-controls">
+    <button class="focus-btn" onclick="resetFocus()" title="Reset"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></button>
+    <button class="focus-btn play" onclick="toggleFocus()" id="focus-play-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+    <button class="focus-btn" onclick="skipFocusPhase()" title="Skip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+  </div>
+  <div style="color:var(--txt2);font-size:13px">
+    Focus on: <select id="focus-task-sel" style="background:var(--card);border:1px solid var(--bord);border-radius:7px;color:var(--txt);padding:4px 8px;outline:none;font-family:'Outfit',sans-serif;font-size:12px" onchange="updateFocusTask()"></select>
+  </div>
+  <div id="focus-completed" style="margin-top:18px;color:var(--acc);font-size:13px;font-weight:600;display:none">🎉 Session complete! +50 XP earned</div>
+</div>
+
+<!-- AI CHAT PANEL -->
+<div id="chat-panel">
+  <div class="cp-hdr">
+    <div class="cp-dot"></div>
+    <div class="cp-title">Astro AI</div>
+    <button class="cp-x" onclick="toggleChat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div id="chat-msgs"></div>
+  <div class="cp-sugs" id="cp-sugs">
+    <button class="cp-sug" onclick="useSug(this)">Plan my day</button>
+    <button class="cp-sug" onclick="useSug(this)">Am I burning out?</button>
+    <button class="cp-sug" onclick="useSug(this)">Financial advice</button>
+    <button class="cp-sug" onclick="useSug(this)">Motivate me</button>
+  </div>
+  <div id="chat-input-row">
+    <textarea id="chat-in" placeholder="Ask Astro anything..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}" oninput="autoR(this)"></textarea>
+    <button id="chat-send" onclick="sendChat()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div id="np">
+  <div class="np-hdr"><div class="np-title">Notifications</div><button class="np-clear" onclick="clearNotifs()">Mark all read</button></div>
+  <div class="nlist" id="nlist"></div>
+</div>
+
+<!-- NOTE EDITOR -->
+<div class="note-editor" id="note-editor">
+  <div class="ne-hdr">
+    <button class="ne-back" onclick="closeNoteEd()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Notes</button>
+    <input class="ne-ti" id="ne-title" placeholder="Note title...">
+    <button class="btn btn-danger btn-sm" onclick="delNote()">Delete</button>
+    <button class="btn btn-p btn-sm" onclick="saveNote()">Save</button>
+  </div>
+  <div class="ne-tb">
+    <span style="font-size:10px;color:var(--txt2);text-transform:uppercase;letter-spacing:.4px;font-weight:600">Color:</span>
+    <div class="nec sel" style="background:var(--acc)" data-c="teal" onclick="setNoteCol(this)"></div>
+    <div class="nec" style="background:var(--gold)" data-c="gold" onclick="setNoteCol(this)"></div>
+    <div class="nec" style="background:var(--pur)" data-c="pur" onclick="setNoteCol(this)"></div>
+    <div class="nec" style="background:var(--coral)" data-c="coral" onclick="setNoteCol(this)"></div>
+    <div class="nec" style="background:var(--blue)" data-c="blue" onclick="setNoteCol(this)"></div>
+    <div class="nec" style="background:var(--txt3)" data-c="gray" onclick="setNoteCol(this)"></div>
+    <div style="margin-left:auto;display:flex;gap:5px">
+      <button class="btn btn-g btn-sm" onclick="aiNote('expand')">✦ Expand</button>
+      <button class="btn btn-g btn-sm" onclick="aiNote('summarize')">✦ Summarize</button>
+    </div>
+  </div>
+  <div class="ne-body"><textarea class="ne-ta" id="ne-body" placeholder="Start writing your thoughts..."></textarea></div>
+  <div class="ne-ft"><span id="ne-wc">0 words</span><span id="ne-sv" style="color:var(--acc)">All saved</span></div>
+</div>
+
+<!-- ACHIEVEMENT TOAST -->
+<div class="achievement-toast" id="ach-toast">
+  <div class="ach-icon" id="ach-icon">🏆</div>
+  <div class="ach-text"><div class="ach-title" id="ach-title">Achievement Unlocked!</div><div class="ach-sub" id="ach-sub">+100 XP</div></div>
+</div>
+
+<!-- MOBILE FAB -->
+<button class="qfab" onclick="openModal('modal-task')">+</button>
+
+<!-- MODALS -->
+<div class="modal-ov" id="modal-task">
+  <div class="modal">
+    <div class="modal-title">New Task <button class="mc" onclick="closeModal('modal-task')">×</button></div>
+    <div class="fg2"><label class="fl2">Title</label><input class="fi2" id="nt-ti" placeholder="What needs to be done?"></div>
+    <div class="frow">
+      <div class="fg2"><label class="fl2">Priority</label><select class="fi2" id="nt-pr"><option value="high">🔴 High</option><option value="medium" selected>🟡 Medium</option><option value="low">🟢 Low</option></select></div>
+      <div class="fg2"><label class="fl2">Category</label><select class="fi2" id="nt-tg"><option value="work">Work</option><option value="hustle">Side Hustle</option><option value="study">Study</option><option value="finance">Finance</option><option value="personal">Personal</option></select></div>
+    </div>
+    <div class="fg2"><label class="fl2">Due Date</label><input class="fi2" id="nt-du" type="date"></div>
+    <div class="fg2"><label class="fl2">Kanban Stage</label><select class="fi2" id="nt-st"><option value="todo">To Do</option><option value="inprog">In Progress</option><option value="done">Done</option></select></div>
+    <div class="macts"><button class="btn btn-g" onclick="closeModal('modal-task')">Cancel</button><button class="btn btn-p" onclick="submitTask()">Add Task</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modal-tx">
+  <div class="modal">
+    <div class="modal-title">Log Transaction <button class="mc" onclick="closeModal('modal-tx')">×</button></div>
+    <div class="fg2"><label class="fl2">Description</label><input class="fi2" id="ntx-d" placeholder="e.g. Talabat, Client Payment"></div>
+    <div class="frow">
+      <div class="fg2"><label class="fl2">Type</label><select class="fi2" id="ntx-t"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+      <div class="fg2"><label class="fl2">Amount (KWD)</label><input class="fi2" id="ntx-a" type="number" placeholder="0.000" min="0" step="0.001" inputmode="decimal"></div>
+    </div>
+    <div class="fg2"><label class="fl2">Category</label><select class="fi2" id="ntx-c"><option value="food">🍜 Food & Dining</option><option value="transport">🚗 Transport</option><option value="groceries">🛒 Groceries</option><option value="subscriptions">📱 Subscriptions</option><option value="bills">⚡ Bills</option><option value="health">💊 Health</option><option value="entertainment">🎮 Entertainment</option><option value="income">💰 Income</option><option value="other">💳 Other</option></select></div>
+    <div class="macts"><button class="btn btn-g" onclick="closeModal('modal-tx')">Cancel</button><button class="btn btn-p" onclick="submitTx()">Log It</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modal-proj">
+  <div class="modal">
+    <div class="modal-title">New Project <button class="mc" onclick="closeModal('modal-proj')">×</button></div>
+    <div class="fg2"><label class="fl2">Project Name</label><input class="fi2" id="np-n" placeholder="Brand Identity for Acme"></div>
+    <div class="fg2"><label class="fl2">Client / Platform</label><input class="fi2" id="np-c" placeholder="Acme Corp, Fiverr"></div>
+    <div class="frow">
+      <div class="fg2"><label class="fl2">Rate (KWD/hr)</label><input class="fi2" id="np-r" type="number" placeholder="10" min="0" step="0.001"></div>
+      <div class="fg2"><label class="fl2">Target (KWD)</label><input class="fi2" id="np-tg" type="number" placeholder="500" min="0" step="0.001"></div>
+    </div>
+    <div class="macts"><button class="btn btn-g" onclick="closeModal('modal-proj')">Cancel</button><button class="btn btn-p" onclick="submitProj()">Create</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modal-habit">
+  <div class="modal">
+    <div class="modal-title">New Habit <button class="mc" onclick="closeModal('modal-habit')">×</button></div>
+    <div class="fg2"><label class="fl2">Habit Name</label><input class="fi2" id="nh-n" placeholder="e.g. Morning meditation, Read 20 pages"></div>
+    <div class="frow">
+      <div class="fg2"><label class="fl2">Icon</label><input class="fi2" id="nh-ic" placeholder="🌅" maxlength="2"></div>
+      <div class="fg2"><label class="fl2">Frequency</label><select class="fi2" id="nh-fr"><option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="weekly">Weekly</option></select></div>
+    </div>
+    <div class="fg2"><label class="fl2">Target Streak Goal</label><input class="fi2" id="nh-tg" type="number" placeholder="21" min="1" value="21"></div>
+    <div class="macts"><button class="btn btn-g" onclick="closeModal('modal-habit')">Cancel</button><button class="btn btn-p" onclick="submitHabit()">Add Habit</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modal-vision">
+  <div class="modal">
+    <div class="modal-title">New Vision <button class="mc" onclick="closeModal('modal-vision')">×</button></div>
+    <div class="fg2"><label class="fl2">Goal Title</label><input class="fi2" id="nv-t" placeholder="Buy a Tesla, Travel Asia..."></div>
+    <div class="fg2"><label class="fl2">Description</label><input class="fi2" id="nv-d" placeholder="Why this matters to you"></div>
+    <div class="frow">
+      <div class="fg2"><label class="fl2">Emoji / Icon</label><input class="fi2" id="nv-e" placeholder="🚀" maxlength="2" value="⭐"></div>
+      <div class="fg2"><label class="fl2">Background Color</label><select class="fi2" id="nv-c"><option value="linear-gradient(135deg,#0D1F3C,#1A3A6B)">Ocean Blue</option><option value="linear-gradient(135deg,#1A0D2E,#3D1B6B)">Deep Purple</option><option value="linear-gradient(135deg,#0D2E1A,#1B6B3A)">Forest</option><option value="linear-gradient(135deg,#2E1A0D,#6B3A1B)">Amber</option><option value="linear-gradient(135deg,#2E0D1A,#6B1B3A)">Rose</option><option value="linear-gradient(135deg,#1C1C2E,#16213E)">Space</option></select></div>
+    </div>
+    <div class="fg2"><label class="fl2">Target Date (optional)</label><input class="fi2" id="nv-dt" type="date"></div>
+    <div class="macts"><button class="btn btn-g" onclick="closeModal('modal-vision')">Cancel</button><button class="btn btn-p" onclick="submitVision()">Add Vision</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modal-settings">
+  <div class="modal">
+    <div class="modal-title">Settings <button class="mc" onclick="closeModal('modal-settings')">×</button></div>
+    <div class="fg2"><label class="fl2">Accent Color</label>
+      <div class="theme-grid">
+        <div><div class="theme-dot sel" style="background:#10D4A8" data-accent="teal" onclick="setAccent(this)"></div><div style="text-align:center;font-size:10px;color:var(--txt2);margin-top:4px">Teal</div></div>
+        <div><div class="theme-dot" style="background:#8B7CF6" data-accent="purple" onclick="setAccent(this)"></div><div style="text-align:center;font-size:10px;color:var(--txt2);margin-top:4px">Purple</div></div>
+        <div><div class="theme-dot" style="background:#F5C84A" data-accent="gold" onclick="setAccent(this)"></div><div style="text-align:center;font-size:10px;color:var(--txt2);margin-top:4px">Gold</div></div>
+        <div><div class="theme-dot" style="background:#FF7B6E" data-accent="coral" onclick="setAccent(this)"></div><div style="text-align:center;font-size:10px;color:var(--txt2);margin-top:4px">Coral</div></div>
+        <div><div class="theme-dot" style="background:#4E9EF5" data-accent="blue" onclick="setAccent(this)"></div><div style="text-align:center;font-size:10px;color:var(--txt2);margin-top:4px">Blue</div></div>
+        <div><div class="theme-dot" style="background:#F472B6" data-accent="pink" onclick="setAccent(this)"></div><div style="text-align:center;font-size:10px;color:var(--txt2);margin-top:4px">Pink</div></div>
+      </div>
+    </div>
+    <div class="fg2" style="margin-top:16px"><label class="fl2">Astro AI · Claude API key</label>
+      <input class="fi2" id="set-aikey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><button class="btn btn-p btn-sm" onclick="saveAIKey()">Save key</button><span id="set-aimsg" style="font-size:11px;color:var(--txt2)">Stored on this device only, never synced. Get one at console.anthropic.com.</span></div>
+    </div>
+    <div class="fg2" style="margin-top:16px"><label class="fl2">Export Data</label>
+      <button class="btn btn-g" style="width:100%" onclick="exportData()">📥 Download Backup JSON</button>
+    </div>
+    <div class="fg2" style="margin-top:8px"><label class="fl2">Notification Permission</label>
+      <button class="btn btn-g" style="width:100%" onclick="reqNotif()">🔔 Enable Notifications</button>
+    </div>
+    <div id="set-account" style="margin-top:16px;font-size:11.5px;color:var(--txt2);text-align:center"></div>
+    <div style="margin-top:6px;font-size:11px;color:var(--txt3);text-align:center">Astro v2.1.0</div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modal-more">
+  <div class="modal">
+    <div class="modal-title">More <button class="mc" onclick="closeModal('modal-more')">×</button></div>
+    <div class="more-grid">
+      <button class="more-item" onclick="closeModal('modal-more');nav('finance')"><span>💸</span>Finance</button>
+      <button class="more-item" onclick="closeModal('modal-more');nav('hustles')"><span>⭐</span>Side Hustles</button>
+      <button class="more-item" onclick="closeModal('modal-more');nav('vision')"><span>👁</span>Vision Board</button>
+      <button class="more-item" onclick="closeModal('modal-more');nav('notes')"><span>📝</span>Notes</button>
+      <button class="more-item" onclick="closeModal('modal-more');nav('recordings')"><span>🎙</span>Recordings</button>
+      <button class="more-item" onclick="closeModal('modal-more');nav('social')"><span>🏆</span>Social</button>
+      <button class="more-item" onclick="closeModal('modal-more');nav('aichat')"><span>✦</span>AI Assistant</button>
+      <button class="more-item" onclick="closeModal('modal-more');nav('focus')"><span>⏱</span>Focus Mode</button>
+      <button class="more-item" onclick="closeModal('modal-more');openSettings()"><span>⚙</span>Settings</button>
+      <button class="more-item" onclick="closeModal('modal-more');logout()"><span>↩</span>Sign out</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
