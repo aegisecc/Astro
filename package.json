@@ -1,6 +1,6 @@
 {
   "name": "astro",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "description": "Gamified all-in-one productivity hub: tasks, habits, focus timer, finance, notes, XP. Firebase sync, PWA and Android app.",

@@ -10,6 +10,7 @@ const URL_ = process.argv[2] || 'http://localhost:4173/';
 const OUT = 'dev-dist/screens';
 mkdirSync(OUT, { recursive: true });
 const email = `smoke${Date.now()}@astro.test`, pw = 'Smoke-pass-1';
+console.log('account:', email);
 let failures = 0;
 const ok = (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) failures++; };
 

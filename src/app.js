@@ -364,13 +364,15 @@ function tHTML(t){const od=isOD(t.due)&&!t.done;return`<div class="task-item${t.
 function initSpendChart(){
   const c=document.getElementById('c-spend');if(!c)return;
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=ymd(d);const v=Math.abs(D.transactions.filter(t=>t.date===ds&&t.type==='expense').reduce((s,t)=>s+t.amount,0));days.push({l:d.toLocaleDateString('en',{weekday:'short'}),v})}
-  charts.spend=new Chart(c,{type:'bar',data:{labels:days.map(d=>d.l),datasets:[{data:days.map(d=>d.v),backgroundColor:days.map(d=>d.v>100?'rgba(245,200,74,.7)':'rgba(16,212,168,.7)'),borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'RM'+c.raw.toFixed(2)}}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A8BAA',font:{size:9},callback:v=>'RM'+v},border:{display:false}}}}})
+  charts.spend=mkChart(c,{type:'bar',data:{labels:days.map(d=>d.l),datasets:[{data:days.map(d=>d.v),backgroundColor:days.map(d=>d.v>100?'rgba(245,200,74,.7)':'rgba(16,212,168,.7)'),borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'RM'+c.raw.toFixed(2)}}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A8BAA',font:{size:9},callback:v=>'RM'+v},border:{display:false}}}}})
 }
+// Re-renders can overlap (local change + live sync update), so always free the canvas first.
+function mkChart(c,cfg){Chart.getChart(c)?.destroy();return new Chart(c,cfg)}
 const accColor=()=>getComputedStyle(document.body).getPropertyValue('--acc').trim()||'#10D4A8';
 function initMoodChart(){
   const c=document.getElementById('c-mood');if(!c)return;
   const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=ymd(d);const m=D.moods.find(x=>x.date===ds);last7.push({l:d.toLocaleDateString('en',{weekday:'short'}),v:m?m.mood:null})}
-  charts.mood=new Chart(c,{type:'line',data:{labels:last7.map(d=>d.l),datasets:[{data:last7.map(d=>d.v),borderColor:accColor(),backgroundColor:'rgba(16,212,168,.08)',pointBackgroundColor:accColor(),pointRadius:4,tension:.4,fill:true,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:9}}},y:{min:1,max:5,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A8BAA',font:{size:9},callback:v=>['','😴','😕','😐','🙂','🔥'][v]||''},border:{display:false}}}}})
+  charts.mood=mkChart(c,{type:'line',data:{labels:last7.map(d=>d.l),datasets:[{data:last7.map(d=>d.v),borderColor:accColor(),backgroundColor:'rgba(16,212,168,.08)',pointBackgroundColor:accColor(),pointRadius:4,tension:.4,fill:true,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:9}}},y:{min:1,max:5,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A8BAA',font:{size:9},callback:v=>['','😴','😕','😐','🙂','🔥'][v]||''},border:{display:false}}}}})
 }
 async function loadAISuggestions(){
   const el=document.getElementById('dash-ai-sugs');if(!el)return;
@@ -519,7 +521,7 @@ function quickCheckHabit(id){checkHabit(id);if(CView==='dashboard')rDash()}
 function initHabitChart(){
   const c=document.getElementById('c-habits');if(!c)return;
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=ymd(d);const done=D.habits.filter(h=>h.log&&h.log[ds]).length;days.push({l:d.toLocaleDateString('en',{weekday:'short'}),v:done})}
-  charts.habits=new Chart(c,{type:'bar',data:{labels:days.map(d=>d.l),datasets:[{data:days.map(d=>d.v),backgroundColor:'rgba(139,124,246,.7)',borderRadius:5,borderSkipped:false,label:'Habits done'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},min:0,max:D.habits.length,ticks:{color:'#7A8BAA',font:{size:10},stepSize:1},border:{display:false}}}}})
+  charts.habits=mkChart(c,{type:'bar',data:{labels:days.map(d=>d.l),datasets:[{data:days.map(d=>d.v),backgroundColor:'rgba(139,124,246,.7)',borderRadius:5,borderSkipped:false,label:'Habits done'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},min:0,max:D.habits.length,ticks:{color:'#7A8BAA',font:{size:10},stepSize:1},border:{display:false}}}}})
 }
 function submitHabit(){
   const name=document.getElementById('nh-n').value.trim();if(!name)return;
@@ -569,14 +571,14 @@ function rFinance(){
 function initIEChart(){
   const c=document.getElementById('c-ie');if(!c)return;
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=ymd(d);const i2=D.transactions.filter(t=>t.date===ds&&t.type==='income').reduce((s,t)=>s+t.amount,0);const e=Math.abs(D.transactions.filter(t=>t.date===ds&&t.type==='expense').reduce((s,t)=>s+t.amount,0));days.push({l:d.toLocaleDateString('en',{weekday:'short'}),i:i2,e})}
-  charts.ie=new Chart(c,{type:'bar',data:{labels:days.map(d=>d.l),datasets:[{label:'Income',data:days.map(d=>d.i),backgroundColor:'rgba(16,212,168,.7)',borderRadius:4,borderSkipped:false},{label:'Expenses',data:days.map(d=>d.e),backgroundColor:'rgba(255,123,110,.6)',borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7A8BAA',font:{size:10},boxWidth:10,boxHeight:10}}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A8BAA',font:{size:9},callback:v=>'RM'+v},border:{display:false}}}}})
+  charts.ie=mkChart(c,{type:'bar',data:{labels:days.map(d=>d.l),datasets:[{label:'Income',data:days.map(d=>d.i),backgroundColor:'rgba(16,212,168,.7)',borderRadius:4,borderSkipped:false},{label:'Expenses',data:days.map(d=>d.e),backgroundColor:'rgba(255,123,110,.6)',borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7A8BAA',font:{size:10},boxWidth:10,boxHeight:10}}},scales:{x:{grid:{display:false},ticks:{color:'#7A8BAA',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A8BAA',font:{size:9},callback:v=>'RM'+v},border:{display:false}}}}})
 }
 function initCatChart(){
   const c=document.getElementById('c-cat');if(!c)return;
   const cats={};D.transactions.filter(t=>t.type==='expense').forEach(t=>{cats[t.category]=(cats[t.category]||0)+Math.abs(t.amount)});
   const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const colors=['rgba(255,123,110,.8)','rgba(245,200,74,.8)','rgba(139,124,246,.8)','rgba(16,212,168,.8)','rgba(78,158,245,.8)','rgba(244,114,182,.8)'];
-  charts.cat=new Chart(c,{type:'doughnut',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:colors,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#7A8BAA',font:{size:10},boxWidth:10,boxHeight:10,padding:8}},tooltip:{callbacks:{label:c=>`RM${c.raw.toFixed(2)}`}}}}})
+  charts.cat=mkChart(c,{type:'doughnut',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:colors,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#7A8BAA',font:{size:10},boxWidth:10,boxHeight:10,padding:8}},tooltip:{callbacks:{label:c=>`RM${c.raw.toFixed(2)}`}}}}})
 }
 
 // ══════════════════════════════════════════════
@@ -610,7 +612,7 @@ function rHustles(){
   </div>`}).join('')}
   </div>
   <div class="card"><div class="ct mb8">Earnings Breakdown</div><div class="cwrap-lg"><canvas id="c-earn"></canvas></div></div>`;
-  setTimeout(()=>{const c=document.getElementById('c-earn');if(!c)return;charts.earn=new Chart(c,{type:'doughnut',data:{labels:D.projects.map(p=>p.name),datasets:[{data:D.projects.map(p=>p.earned),backgroundColor:D.projects.map(p=>colorMap[p.color]),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#7A8BAA',font:{size:10},boxWidth:10,boxHeight:10,padding:8}},tooltip:{callbacks:{label:c=>`RM${c.raw.toLocaleString()}`}}}}})},50);
+  setTimeout(()=>{const c=document.getElementById('c-earn');if(!c)return;charts.earn=mkChart(c,{type:'doughnut',data:{labels:D.projects.map(p=>p.name),datasets:[{data:D.projects.map(p=>p.earned),backgroundColor:D.projects.map(p=>colorMap[p.color]),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#7A8BAA',font:{size:10},boxWidth:10,boxHeight:10,padding:8}},tooltip:{callbacks:{label:c=>`RM${c.raw.toLocaleString()}`}}}}})},50);
 }
 function toggleTimer(id){
   if(activeTimers[id]){
