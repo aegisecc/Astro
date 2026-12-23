@@ -1,0 +1,7 @@
+{
+  "appId": "dev.astro.app",
+  "appName": "Astro",
+  "webDir": "dist",
+  "backgroundColor": "#050711",
+  "android": { "allowMixedContent": false }
+}
