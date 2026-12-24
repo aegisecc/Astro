@@ -31,7 +31,7 @@ async function doReg(){
   const name=document.getElementById('r-n').value.trim(),email=document.getElementById('r-e').value.trim(),pass=document.getElementById('r-p').value;
   const err=document.getElementById('r-err');err.textContent='';
   if(!name||!email||!pass){err.textContent='Please fill in all fields';return}
-  if(pass.length<6){err.textContent='Password must be at least 6 characters';return}
+  if(pass.length<10){err.textContent='Password must be at least 10 characters';return}
   busy('#af-reg .abtn',true,'Creating...');
   try{pendingName=name;await cloud.register(name,email,pass)}catch(e){pendingName=null;err.textContent=cloud.authMessage(e);busy('#af-reg .abtn',false,'Create Account')}
 }

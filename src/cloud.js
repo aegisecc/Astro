@@ -51,7 +51,7 @@ const AUTH_MESSAGES = {
   'auth/user-not-found': 'Wrong email or password.',
   'auth/email-already-in-use': 'That email is already registered. Sign in instead.',
   'auth/invalid-email': 'That email address looks wrong.',
-  'auth/weak-password': 'Password must be at least 6 characters.',
+  'auth/weak-password': 'Password must be at least 10 characters.',
   'auth/too-many-requests': 'Too many attempts. Wait a minute and try again.',
   'auth/network-request-failed': 'No connection. Use offline mode or try again.',
   'auth/operation-not-allowed': 'Email sign-in is not enabled for this Firebase project yet.',

@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './',
   build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
-  server: { host: true },
+  // Local only by default. To test from a phone: npx vite --host
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
